@@ -1764,7 +1764,10 @@ document.getElementById('contactForm').addEventListener('submit', function(e) {
 
 <script>
 /* Init AOS */
-AOS.init({ duration: 700, once: true });
+AOS.init({ duration: 700, once: true, startEvent: 'load' });
+window.addEventListener('load', function () {
+  if (window.AOS && AOS.refreshHard) AOS.refreshHard();
+});
 
 /* ---------- Typing effect (robust & unobtrusive) ---------- */
 const phrases = [
