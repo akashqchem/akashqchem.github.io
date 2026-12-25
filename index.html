@@ -2168,41 +2168,36 @@ document.addEventListener('DOMContentLoaded', function () {
 <!-- ===== end quotes slideshow ===== -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-  const thumbnails = document.querySelectorAll(".highlight-thumb");
-  const modal = document.getElementById("hl-modal");
-  const fullImg = document.getElementById("hl-fullimg");
-  const caption = document.getElementById("hl-caption");
+  const modal    = document.getElementById("hl-modal");
+  const fullImg  = document.getElementById("hl-fullimg");
+  const caption  = document.getElementById("hl-caption");
   const closeBtn = document.getElementById("hl-close");
+  if (!modal || !fullImg || !caption || !closeBtn) return;
 
-  if (!thumbnails.length || !modal || !fullImg || !caption || !closeBtn) {
-    return;
+  // Which images open the lightbox:
+  // every image EXCEPT the nav logo, the hero headshot,
+  // and anything you tag with class="no-zoom".
+  function isZoomable(img) {
+    if (!img || img.tagName !== "IMG") return false;
+    if (img.classList.contains("no-zoom")) return false;
+    if (img.classList.contains("profile-img")) return false;
+    if (img.closest("nav, header, .navbar")) return false;
+    return true;
   }
 
-  thumbnails.forEach(function (thumb) {
+  function openLightbox(img) {
+    fullImg.src = img.getAttribute("data-full") || img.getAttribute("src");
+    fullImg.alt = img.getAttribute("alt") || "";
 
-    thumb.addEventListener("click", function () {
+    // Description = the card's text if there is one, otherwise the image's alt text.
+    const card = img.closest(".highlight-card, article, .card");
+    const desc = card ? card.querySelector(".muted-small") : null;
+    caption.innerHTML = desc ? desc.innerHTML : (img.getAttribute("alt") || "");
 
-      const imagePath =
-        thumb.getAttribute("data-full") || thumb.getAttribute("src");
-
-      fullImg.src = imagePath;
-      fullImg.alt = thumb.getAttribute("alt") || "";
-
-      const card = thumb.closest(".highlight-card");
-
-      if (card) {
-        const text = card.querySelector(".muted-small");
-        caption.innerHTML = text ? text.innerHTML : "";
-      } else {
-        caption.innerHTML = "";
-      }
-
-      modal.classList.add("open");
-      modal.setAttribute("aria-hidden", "false");
-      document.body.style.overflow = "hidden";
-    });
-
-  });
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
 
   function closeLightbox() {
     modal.classList.remove("open");
@@ -2212,21 +2207,22 @@ document.addEventListener("DOMContentLoaded", function () {
     document.body.style.overflow = "";
   }
 
+  // ONE listener handles every image — present and future.
+  document.addEventListener("click", function (e) {
+    const img = e.target.closest ? e.target.closest("img") : null;
+    if (img && isZoomable(img)) {
+      e.preventDefault();
+      openLightbox(img);
+    }
+  });
+
   closeBtn.addEventListener("click", closeLightbox);
-
-  modal.addEventListener("click", function (event) {
-    if (event.target === modal) {
-      closeLightbox();
-    }
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeLightbox();
   });
-
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" &&
-        modal.classList.contains("open")) {
-      closeLightbox();
-    }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && modal.classList.contains("open")) closeLightbox();
   });
-
 });
 </script>
 
