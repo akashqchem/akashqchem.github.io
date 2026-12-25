@@ -886,6 +886,9 @@ body::before {
 /* accessibility: keep sr fallback visually-hidden */
 .visually-hidden, .q-sr { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }
 
+/* Turn off the scroll-reveal animation that was hiding the page */
+[data-aos] { opacity: 1 !important; transform: none !important; }
+
 </style>
 </head>
 <body>
